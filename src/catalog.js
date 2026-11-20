@@ -59,6 +59,8 @@ export const STACKSPOTS_EVENTS = {
       "max-participants",
       "pot-is-init",
       "sponsors",
+      "pox",
+      "signer",
     ],
   },
   "pot-registered": {
@@ -306,6 +308,8 @@ export const STACKSPOTS_EVENTS = {
       "sponsor",
       "sponsor-contract",
       "burn-block-height",
+      "pox",
+      "signer",
     ],
   },
   "sponsor-event": {
