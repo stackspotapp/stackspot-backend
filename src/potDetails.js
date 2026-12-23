@@ -54,7 +54,7 @@ export function mergePotLiveWithDeployed(print, live) {
   const deployed = {
     "pot-min-amount": printConfigValue(print, ["pot-min-amount", "min-amount"]),
     "pot-max-participants": printConfigValue(print, ["pot-max-participants", "max-participants"]),
-    "pot-cycle": printConfigValue(print, ["pot-cycle", "pot-cycles", "cycles"]),
+    "pot-cycle": printConfigValue(print, ["cycles", "pot-cycles", "pot-cycle"]),
     "pot-name": printConfigValue(print, ["pot-name", "name"]),
     "pot-type": printConfigValue(print, ["pot-type", "type"]),
   };

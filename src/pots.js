@@ -273,8 +273,9 @@ export function applyEventToPot(existing, event, stackspotsContract) {
   if (values["max-participants"] != null && values["pot-max-participants"] == null) {
     values["pot-max-participants"] = values["max-participants"];
   }
-  if (values.cycles != null && values["pot-cycles"] == null) {
+  if (values.cycles != null) {
     values["pot-cycles"] = values.cycles;
+    values["pot-cycle"] = values.cycles;
   }
   if (values.type != null && values["pot-type"] == null) {
     values["pot-type"] = values.type;

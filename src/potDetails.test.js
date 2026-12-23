@@ -114,6 +114,23 @@ test("pot details keep only values decoded from result hex", () => {
   assert.equal(extracted.args, undefined);
 });
 
+test("live overlay prefers init cycles over pre-init pot-cycle default", () => {
+  const merged = mergePotLiveWithDeployed(
+    {
+      "pot-cycle": "1",
+      "pot-cycles": "2",
+      cycles: "2",
+      "pot-name": "android-crowdfund",
+    },
+    {
+      "pot-value": "0",
+      "is-initiated": true,
+      "pot-locked": false,
+    },
+  );
+  assert.equal(merged["pot-cycle"], "2");
+});
+
 test("live overlay keeps deployed min/max when get-pot-details omits them", () => {
   const merged = mergePotLiveWithDeployed(
     {
