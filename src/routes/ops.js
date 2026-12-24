@@ -37,6 +37,10 @@ export function registerOpsRoutes(app, { runSync } = {}) {
           pots: "GET /pots is init-pot prints. Live get-pot-details is GET /pots/:address?refresh=1 or /pots/details.",
           sponsor: "GET /sponsor is every hub sponsor-platform print plus page stats. Lookup is GET /sponsor/:address.",
           profile: "GET /profile/:address is created/joined/sponsored/won from logger prints for that wallet.",
+          surveys:
+            "GET /surveys/active and POST /surveys/responses are public. Admin CRUD uses X-Survey-Admin-Key (SURVEY_ADMIN_KEY).",
+          eventRegs:
+            "GET /event-regs/active and PUT /event-regs/mine are per-wallet. Attendee lists are admin-only.",
           network: "Pass ?network=mainnet or ?network=testnet.",
         },
       });

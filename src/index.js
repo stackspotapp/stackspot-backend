@@ -16,6 +16,8 @@ import { registerPotsRoutes } from "./routes/pots.js";
 import { registerProfileRoutes } from "./routes/profile.js";
 import { registerSponsorRoutes } from "./routes/sponsor.js";
 import { registerStateRoutes } from "./routes/state.js";
+import { registerSurveyRoutes } from "./routes/surveys.js";
+import { registerEventRegRoutes } from "./routes/eventRegs.js";
 import { runSyncAll, runSyncSafe } from "./sync.js";
 
 const app = express();
@@ -56,6 +58,8 @@ async function handleSync(req, res) {
 }
 
 registerOpsRoutes(app, { runSync: handleSync });
+registerSurveyRoutes(app);
+registerEventRegRoutes(app);
 registerStateRoutes(app);
 registerProfileRoutes(app);
 registerSponsorRoutes(app);

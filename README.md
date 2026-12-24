@@ -58,6 +58,7 @@ The `npm warn config production Use --omit=dev instead` line from the host is ha
 | `MAX_SYNC_PAGES` | `80` | Max pages per sync |
 | `CONTRACT_CACHE_TTL_SECONDS` | `15` | Redis TTL for read-only call results (`0` = forever) |
 | `DEFAULT_READ_FUNCTION` | `get-pot-details` | Function used when `/contracts` has no `function` |
+| `SURVEY_ADMIN_KEY` | — | Shared secret for survey admin routes (`X-Survey-Admin-Key`). Required to create/edit/publish surveys. |
 
 ## HTTP
 
@@ -78,6 +79,13 @@ The `npm warn config production Use --omit=dev instead` line from the host is ha
 | `GET`/`POST` | `/contracts/:address/:name` | Same, function via `?function=` (default `get-pot-details`) |
 | `GET`/`POST` | `/contracts?address=&function=` | Same, query or JSON body |
 | `POST` | `/sync` | Pull new logs (`?network=testnet` one chain, omit to sync both, `?full=1` all pages) |
+| `GET` | `/surveys/active` | Published after-join survey (or `?trigger=`). Empty if disabled. |
+| `GET` | `/surveys/eligibility` | `address` + `pot` — whether to show the after-join survey |
+| `POST` | `/surveys/responses` | Submit answers. Duplicate user+pot is `409`. Skip is not posted. |
+| `GET`/`POST`/`PATCH` | `/surveys` | Admin list/create/update/publish + `/surveys/:id/analytics`. Header `X-Survey-Admin-Key` |
+| `GET` | `/event-regs/active` | Current event metadata only (no attendee PII) |
+| `GET`/`PUT` | `/event-regs/mine` | Own registration for `address`. Duplicate wallet+event updates in place. |
+| `GET`/`POST`/`PATCH` | `/event-regs/events` | Admin events + attendees, CSV export, check-in, clear. Header `X-Survey-Admin-Key` |
 
 `GET /events` example:
 

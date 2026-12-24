@@ -125,6 +125,7 @@ export const config = {
   maxSyncPages: Number(process.env.MAX_SYNC_PAGES ?? 80),
   contractCacheTtlSeconds: Number(process.env.CONTRACT_CACHE_TTL_SECONDS ?? 15),
   defaultReadFunction: process.env.DEFAULT_READ_FUNCTION ?? "get-pot-details",
+  surveyAdminKey: trim(process.env.SURVEY_ADMIN_KEY),
 };
 
 export function requireContract(ctx) {
