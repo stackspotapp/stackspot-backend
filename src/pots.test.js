@@ -12,6 +12,7 @@ import {
   potRecordFromEvent,
   isJoinableInitPotEvent,
   closedJoinKeysFromEvents,
+  feedPrintFromLifecycleEvent,
   liveMarksJoinClosed,
 } from "./pots.js";
 
@@ -229,6 +230,23 @@ test("normalizeListedPot infers status from lastEvent", () => {
   assert.equal(normalizeListedPot({ potAddress: POT, lastEvent: "pre-init" }).status, "deployed");
   assert.equal(normalizeListedPot({ potAddress: POT, lastEvent: "claim-pot-reward" }).status, "claimed");
   assert.equal(normalizeListedPot({ potAddress: POT, lastEvent: "admin added/updated" }), null);
+});
+
+test("lifecycle start prints can populate the join feed without init-pot", () => {
+  const print = feedPrintFromLifecycleEvent(
+    {
+      event: "start-stackspot-crowdfund",
+      txId: "0xabc",
+      values: {
+        "pot-contract": POT,
+        "pot-starter-principal": "ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM",
+      },
+    },
+    STACKSPOTS,
+  );
+  assert.equal(print.contract, POT);
+  assert.equal(print["pot-type"], "crowd-fund");
+  assert.equal(print.txid, "0xabc");
 });
 
 test("closed join keys are cancelled pots only", () => {

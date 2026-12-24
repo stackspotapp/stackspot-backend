@@ -7,8 +7,10 @@ import { fetchTransaction, normalizeLog } from "./hiro.js";
 import { loadEventsByNames, printPayload } from "./http.js";
 import { initPayloadFromEvent, loadLivePotDetails, sponsorsFromPrintLogs } from "./potDetails.js";
 import {
+  FEED_LIFECYCLE_EVENT_NAMES,
   JOIN_CLOSED_EVENT_NAMES,
   closedJoinKeysFromEvents,
+  feedPrintFromLifecycleEvent,
   isJoinableInitPotEvent,
 } from "./pots.js";
 import { mergeSponsorTickets } from "./sponsors.js";
@@ -140,6 +142,40 @@ export async function loadJoinableInitPotEvents(ctx) {
 export async function loadClosedJoinPotKeys(ctx) {
   const events = await loadEventsByNames(ctx, JOIN_CLOSED_EVENT_NAMES);
   return closedJoinKeysFromEvents(events, ctx.contract);
+}
+
+function printKey(print) {
+  return String(print?.contract ?? print?.["pot-treasury"] ?? print?.txid ?? "").trim().toLowerCase();
+}
+
+/** Join feed: init-pot prints plus started/claimed pots that never stored a full init payload. */
+export async function loadFeedPotPrints(ctx) {
+  const [initEvents, lifecycleEvents, closedKeys] = await Promise.all([
+    loadJoinableInitPotEvents(ctx),
+    loadEventsByNames(ctx, FEED_LIFECYCLE_EVENT_NAMES),
+    loadClosedJoinPotKeys(ctx),
+  ]);
+  const byKey = new Map();
+  for (const event of initEvents) {
+    const print = printPayload(initPayloadFromEvent(event) ?? event);
+    const key = printKey(print);
+    if (!key || (!print?.txid && !print?.contract)) continue;
+    if (closedKeys.has(key)) continue;
+    const prev = byKey.get(key);
+    if (prev) {
+      const sponsors = mergeSponsorTickets(prev.sponsors, print.sponsors);
+      if (sponsors.length) prev.sponsors = sponsors;
+      continue;
+    }
+    byKey.set(key, print);
+  }
+  for (const event of lifecycleEvents) {
+    const print = feedPrintFromLifecycleEvent(event, ctx.contract);
+    const key = printKey(print);
+    if (!key || closedKeys.has(key) || byKey.has(key)) continue;
+    byKey.set(key, print);
+  }
+  return [...byKey.values()];
 }
 
 export { printPayload };

@@ -45,10 +45,20 @@ const STATUS_RANK = {
 };
 
 const START_TYPE = {
+  "start-pot": null,
   "start-stackspot-jackpot": "jackpot",
   "start-stackspot-crowdfund": "crowd-fund",
   "start-stackspot-sequential-pot": "sequential",
 };
+
+/** Started and claimed pots still belong on the join feed even without a stored init-pot payload. */
+export const FEED_LIFECYCLE_EVENT_NAMES = [
+  "start-pot",
+  "start-stackspot-jackpot",
+  "start-stackspot-crowdfund",
+  "start-stackspot-sequential-pot",
+  "claim-pot-reward",
+];
 
 export function isPotEvent(eventName) {
   return Boolean(eventName) && Object.prototype.hasOwnProperty.call(EVENT_STATUS, eventName);
@@ -363,6 +373,28 @@ export function normalizeListedPot(pot) {
   const inferred = EVENT_STATUS[pot.lastEvent];
   if (!inferred) return null;
   return { ...pot, status: inferred, ...statusFlags(inferred) };
+}
+
+export function feedPrintFromLifecycleEvent(event, stackspotsContract) {
+  const print = eventPrint(event);
+  const name = String(event?.event ?? print.event ?? "").trim();
+  const address = resolvePotAddress(event, stackspotsContract);
+  if (!address) return null;
+  const txid = eventTxId(event) ?? print.txid ?? print.txId ?? null;
+  const type = print["pot-type"] || print.type || START_TYPE[name] || null;
+  const nameFromContract = String(address).split(".")[1] || null;
+  return {
+    ...print,
+    event: "init-pot",
+    contract: address,
+    "pot-contract": print["pot-contract"] ?? address,
+    "pot-treasury": print["pot-treasury"] ?? address,
+    "pot-type": type,
+    "pot-name": print["pot-name"] || nameFromContract,
+    "pot-owner": print["pot-owner"] || print["pot-starter-principal"] || print.owner || null,
+    txid,
+    txId: txid,
+  };
 }
 
 export function closedJoinKeysFromEvents(events, stackspotsContract) {

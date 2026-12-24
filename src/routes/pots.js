@@ -11,7 +11,7 @@ import {
   attachInitPotTickets,
   attachStoredLive,
   ensurePotLive,
-  loadClosedJoinPotKeys,
+  loadFeedPotPrints,
   loadJoinableInitPotEvents,
   potContractOf,
 } from "../live.js";
@@ -23,33 +23,14 @@ import {
   parseOptionalPrincipal,
 } from "../potDetails.js";
 import { isPreInitPrintSource, liveMarksJoinClosed } from "../pots.js";
-import { mergeSponsorTickets, sponsorContractFromTicket } from "../sponsors.js";
+import { sponsorContractFromTicket } from "../sponsors.js";
 
 async function listHandler(req, res, next) {
   try {
     const ctx = requestContext(req);
     requireContract(ctx);
     const status = String(req.query.status ?? req.body?.status ?? "joinable").trim().toLowerCase();
-    const [initEvents, closedKeys] = await Promise.all([
-      loadJoinableInitPotEvents(ctx),
-      status === "all" ? Promise.resolve(new Set()) : loadClosedJoinPotKeys(ctx),
-    ]);
-    const byKey = new Map();
-    for (const event of initEvents) {
-      const print = printPayload(initPayloadFromEvent(event));
-      if (!print?.txid && !print?.contract) continue;
-      const key = String(print.contract ?? print["pot-treasury"] ?? print.txid ?? "").toLowerCase();
-      if (!key) continue;
-      if (status !== "all" && closedKeys.has(key)) continue;
-      const prev = byKey.get(key);
-      if (prev) {
-        const sponsors = mergeSponsorTickets(prev.sponsors, print.sponsors);
-        if (sponsors.length) prev.sponsors = sponsors;
-        continue;
-      }
-      byKey.set(key, print);
-    }
-    let pots = [...byKey.values()];
+    let pots = await loadFeedPotPrints(ctx);
     if (status !== "all") {
       pots = (await attachStoredLive(pots, ctx)).filter((print) => !liveMarksJoinClosed(print.live));
     }
