@@ -68,7 +68,7 @@ The `npm warn config production Use --omit=dev instead` line from the host is ha
 | `GET` | `/catalog` | Known event names/fields |
 | `GET` | `/events` | `network`, `event`, `pot`, `sponsor`, `limit`, `offset`. Every known event type is print fields + `txid` |
 | `GET` | `/events/:id` | One event: print fields + `txid` |
-| `GET` | `/pots` | `network`, `status=deployed\|joinable\|started\|cancelled\|claimed` |
+| `GET` | `/pots` | Join feed. Default `status=joinable` omits cancelled pots; started and claimed still list. `status=all` lists every init-pot. |
 | `GET`/`POST` | `/pots/details` | Live `get-pot-details` + extras. Query/body: `owner`, `contract` (`ADDRESS.NAME`), `sponsor` (`ADDRESS.NAME`), `refresh=1` |
 | `GET` | `/sponsors` | Cached `sponsor-platform` prints (decoded fields + `txid`) |
 | `GET` | `/sponsors/:address` | That sponsor print plus cached events (`address` is `sponsor-contract` or wallet) |

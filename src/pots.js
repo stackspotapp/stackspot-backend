@@ -30,6 +30,12 @@ export const EVENT_STATUS = {
   "claim-pot-reward": "claimed",
 };
 
+/** Cancelled pots are omitted from the Join a Pot feed. Claimed and started still list. */
+export const JOIN_CLOSED_EVENT_NAMES = [
+  "cancel-pot",
+  "fall-back-cancel",
+];
+
 const STATUS_RANK = {
   deployed: 1,
   joinable: 2,
@@ -357,6 +363,30 @@ export function normalizeListedPot(pot) {
   const inferred = EVENT_STATUS[pot.lastEvent];
   if (!inferred) return null;
   return { ...pot, status: inferred, ...statusFlags(inferred) };
+}
+
+export function closedJoinKeysFromEvents(events, stackspotsContract) {
+  const keys = new Set();
+  const closed = new Set(JOIN_CLOSED_EVENT_NAMES);
+  for (const event of events ?? []) {
+    const print = eventPrint(event);
+    const name = String(event?.event ?? print.event ?? "").trim();
+    if (!closed.has(name)) continue;
+    const address = resolvePotAddress(event, stackspotsContract);
+    if (address) keys.add(String(address).toLowerCase());
+  }
+  return keys;
+}
+
+function liveFlag(live, key) {
+  const value = live?.[key];
+  return value === true || value === "true" || value === 1 || value === "1";
+}
+
+/** Cached get-pot-details: cancelled only. Claimed pots stay on the join feed. */
+export function liveMarksJoinClosed(live) {
+  if (!live || typeof live !== "object") return false;
+  return liveFlag(live, "pot-cancelled");
 }
 
 export function activityDedupeKey(event) {

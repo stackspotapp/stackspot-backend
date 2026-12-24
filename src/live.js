@@ -6,7 +6,11 @@ import {
 import { fetchTransaction, normalizeLog } from "./hiro.js";
 import { loadEventsByNames, printPayload } from "./http.js";
 import { initPayloadFromEvent, loadLivePotDetails, sponsorsFromPrintLogs } from "./potDetails.js";
-import { isJoinableInitPotEvent } from "./pots.js";
+import {
+  JOIN_CLOSED_EVENT_NAMES,
+  closedJoinKeysFromEvents,
+  isJoinableInitPotEvent,
+} from "./pots.js";
 import { mergeSponsorTickets } from "./sponsors.js";
 
 export function potContractOf(print) {
@@ -131,6 +135,11 @@ export async function loadJoinableInitPotEvents(ctx) {
     });
   }
   return [...byPot.values()];
+}
+
+export async function loadClosedJoinPotKeys(ctx) {
+  const events = await loadEventsByNames(ctx, JOIN_CLOSED_EVENT_NAMES);
+  return closedJoinKeysFromEvents(events, ctx.contract);
 }
 
 export { printPayload };

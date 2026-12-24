@@ -11,6 +11,8 @@ import {
   potAddressFromValues,
   potRecordFromEvent,
   isJoinableInitPotEvent,
+  closedJoinKeysFromEvents,
+  liveMarksJoinClosed,
 } from "./pots.js";
 
 const POT = "ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.jackpot";
@@ -227,6 +229,28 @@ test("normalizeListedPot infers status from lastEvent", () => {
   assert.equal(normalizeListedPot({ potAddress: POT, lastEvent: "pre-init" }).status, "deployed");
   assert.equal(normalizeListedPot({ potAddress: POT, lastEvent: "claim-pot-reward" }).status, "claimed");
   assert.equal(normalizeListedPot({ potAddress: POT, lastEvent: "admin added/updated" }), null);
+});
+
+test("closed join keys are cancelled pots only", () => {
+  const keys = closedJoinKeysFromEvents(
+    [
+      { event: "init-pot", values: { contract: POT } },
+      { event: "start-pot", values: { "pot-contract": POT } },
+      { event: "claim-pot-reward", values: { "pot-address": `${POT}-b` } },
+      { event: "cancel-pot", values: { "pot-contract": `${POT}-c` } },
+    ],
+    STACKSPOTS,
+  );
+  assert.equal(keys.has(POT.toLowerCase()), false);
+  assert.equal(keys.has(`${POT}-b`.toLowerCase()), false);
+  assert.equal(keys.has(`${POT}-c`.toLowerCase()), true);
+});
+
+test("live details hide cancelled pots, not claimed", () => {
+  assert.equal(liveMarksJoinClosed(null), false);
+  assert.equal(liveMarksJoinClosed({ "is-initiated": true }), false);
+  assert.equal(liveMarksJoinClosed({ "pot-claimer-address": "ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM" }), false);
+  assert.equal(liveMarksJoinClosed({ "pot-cancelled": true }), true);
 });
 
 test("isLikelyPotContract skips platform helpers and keeps pot deploys", () => {
