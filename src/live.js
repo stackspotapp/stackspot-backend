@@ -6,7 +6,6 @@ import {
 import { fetchTransaction, normalizeLog } from "./hiro.js";
 import { loadEventsByNames, printPayload } from "./http.js";
 import { initPayloadFromEvent, loadLivePotDetails, sponsorsFromPrintLogs } from "./potDetails.js";
-import { eventPrint, eventTxId } from "./catalog.js";
 import { isJoinableInitPotEvent } from "./pots.js";
 import { mergeSponsorTickets } from "./sponsors.js";
 
@@ -132,33 +131,6 @@ export async function loadJoinableInitPotEvents(ctx) {
     });
   }
   return [...byPot.values()];
-}
-
-/** Every unique `init-pot` print. Status (joinable / started / claimed / cancelled) is not filtered. */
-export async function loadAllInitPotPrints(ctx) {
-  const byKey = new Map();
-  for (const event of await loadEventsByNames(ctx, ["init-pot"])) {
-    const print = eventPrint(event);
-    const name = String(event?.event ?? print.event ?? "").trim();
-    if (name !== "init-pot") continue;
-    const logged = initPayloadFromEvent(event) ?? {
-      ...printPayload({ ...event, ...print }),
-      event: "init-pot",
-      txid: eventTxId(event) ?? print.txid ?? print.txId ?? null,
-    };
-    const key = String(logged.contract ?? logged["pot-treasury"] ?? logged["pot-contract"] ?? "")
-      .trim()
-      .toLowerCase();
-    if (!key) continue;
-    const prev = byKey.get(key);
-    if (prev) {
-      const sponsors = mergeSponsorTickets(prev.sponsors, logged.sponsors);
-      if (sponsors.length) prev.sponsors = sponsors;
-      continue;
-    }
-    byKey.set(key, { ...logged, event: "init-pot" });
-  }
-  return [...byKey.values()];
 }
 
 export { printPayload };

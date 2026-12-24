@@ -11,7 +11,6 @@ import {
   attachInitPotTickets,
   attachStoredLive,
   ensurePotLive,
-  loadAllInitPotPrints,
   loadJoinableInitPotEvents,
   potContractOf,
 } from "../live.js";
@@ -29,7 +28,7 @@ async function listHandler(req, res, next) {
   try {
     const ctx = requestContext(req);
     requireContract(ctx);
-    const pots = await attachStoredLive(await loadAllInitPotPrints(ctx), ctx);
+    const pots = await attachStoredLive(await loadJoinableInitPotEvents(ctx), ctx);
     res.json({
       ...networkEnvelope(ctx),
       pots,
