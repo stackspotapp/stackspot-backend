@@ -30,12 +30,6 @@ export const EVENT_STATUS = {
   "claim-pot-reward": "claimed",
 };
 
-/** Cancelled pots are omitted from the Join a Pot feed. Claimed and started still list. */
-export const JOIN_CLOSED_EVENT_NAMES = [
-  "cancel-pot",
-  "fall-back-cancel",
-];
-
 const STATUS_RANK = {
   deployed: 1,
   joinable: 2,
@@ -45,20 +39,10 @@ const STATUS_RANK = {
 };
 
 const START_TYPE = {
-  "start-pot": null,
   "start-stackspot-jackpot": "jackpot",
   "start-stackspot-crowdfund": "crowd-fund",
   "start-stackspot-sequential-pot": "sequential",
 };
-
-/** Started and claimed pots still belong on the join feed even without a stored init-pot payload. */
-export const FEED_LIFECYCLE_EVENT_NAMES = [
-  "start-pot",
-  "start-stackspot-jackpot",
-  "start-stackspot-crowdfund",
-  "start-stackspot-sequential-pot",
-  "claim-pot-reward",
-];
 
 export function isPotEvent(eventName) {
   return Boolean(eventName) && Object.prototype.hasOwnProperty.call(EVENT_STATUS, eventName);
@@ -373,52 +357,6 @@ export function normalizeListedPot(pot) {
   const inferred = EVENT_STATUS[pot.lastEvent];
   if (!inferred) return null;
   return { ...pot, status: inferred, ...statusFlags(inferred) };
-}
-
-export function feedPrintFromLifecycleEvent(event, stackspotsContract) {
-  const print = eventPrint(event);
-  const name = String(event?.event ?? print.event ?? "").trim();
-  const address = resolvePotAddress(event, stackspotsContract);
-  if (!address) return null;
-  const txid = eventTxId(event) ?? print.txid ?? print.txId ?? null;
-  const type = print["pot-type"] || print.type || START_TYPE[name] || null;
-  const nameFromContract = String(address).split(".")[1] || null;
-  return {
-    ...print,
-    event: "init-pot",
-    contract: address,
-    "pot-contract": print["pot-contract"] ?? address,
-    "pot-treasury": print["pot-treasury"] ?? address,
-    "pot-type": type,
-    "pot-name": print["pot-name"] || nameFromContract,
-    "pot-owner": print["pot-owner"] || print["pot-starter-principal"] || print.owner || null,
-    txid,
-    txId: txid,
-  };
-}
-
-export function closedJoinKeysFromEvents(events, stackspotsContract) {
-  const keys = new Set();
-  const closed = new Set(JOIN_CLOSED_EVENT_NAMES);
-  for (const event of events ?? []) {
-    const print = eventPrint(event);
-    const name = String(event?.event ?? print.event ?? "").trim();
-    if (!closed.has(name)) continue;
-    const address = resolvePotAddress(event, stackspotsContract);
-    if (address) keys.add(String(address).toLowerCase());
-  }
-  return keys;
-}
-
-function liveFlag(live, key) {
-  const value = live?.[key];
-  return value === true || value === "true" || value === 1 || value === "1";
-}
-
-/** Cached get-pot-details: cancelled only. Claimed pots stay on the join feed. */
-export function liveMarksJoinClosed(live) {
-  if (!live || typeof live !== "object") return false;
-  return liveFlag(live, "pot-cancelled");
 }
 
 export function activityDedupeKey(event) {
