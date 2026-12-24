@@ -11,7 +11,7 @@ import {
   attachInitPotTickets,
   attachStoredLive,
   ensurePotLive,
-  loadFeedPotPrints,
+  loadAllInitPotPrints,
   loadJoinableInitPotEvents,
   potContractOf,
 } from "../live.js";
@@ -22,23 +22,19 @@ import {
   parseOptionalContractId,
   parseOptionalPrincipal,
 } from "../potDetails.js";
-import { isPreInitPrintSource, liveMarksJoinClosed } from "../pots.js";
+import { isPreInitPrintSource } from "../pots.js";
 import { sponsorContractFromTicket } from "../sponsors.js";
 
 async function listHandler(req, res, next) {
   try {
     const ctx = requestContext(req);
     requireContract(ctx);
-    const status = String(req.query.status ?? req.body?.status ?? "joinable").trim().toLowerCase();
-    let pots = await loadFeedPotPrints(ctx);
-    if (status !== "all") {
-      pots = (await attachStoredLive(pots, ctx)).filter((print) => !liveMarksJoinClosed(print.live));
-    }
+    const pots = await attachStoredLive(await loadAllInitPotPrints(ctx), ctx);
     res.json({
       ...networkEnvelope(ctx),
       pots,
       total: pots.length,
-      status: status === "all" ? "all" : "joinable",
+      status: null,
       event: "init-pot",
     });
   } catch (error) {
